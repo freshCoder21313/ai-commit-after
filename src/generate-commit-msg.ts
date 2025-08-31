@@ -7,6 +7,7 @@ import { ChatGPTAPI } from './openai-utils';
 import { getMainCommitPrompt } from './prompts';
 import { ProgressHandler } from './utils';
 import { GeminiAPI } from './gemini-utils';
+import { createCustomAIAPIClient } from './custom-ai-utils';
 
 /**
  * Generates a chat completion prompt for the commit message based on the provided diff.
@@ -74,6 +75,7 @@ export async function generateCommitMsg(arg) {
       const repo = await getRepo(arg);
 
       const aiProvider = configManager.getConfig<string>(ConfigKeys.AI_PROVIDER, 'openai');
+      console.log('AI Provider:', aiProvider); // Log aiProvider
 
       progress.report({ message: 'Getting staged changes...' });
       const { diff, error } = await getDiffStaged(repo);
@@ -117,7 +119,24 @@ export async function generateCommitMsg(arg) {
             throw new Error('Gemini API Key not configured');
           }
           commitMessage = await GeminiAPI(messages);
-        } else {
+        } else if (aiProvider === 'custom') {
+          const selectedCustomAIName = configManager.getConfig<string>(ConfigKeys.SELECTED_CUSTOM_AI_SOURCE_NAME);
+          console.log('Selected Custom AI Source Name:', selectedCustomAIName); // Log selectedCustomAIName
+          if (!selectedCustomAIName) {
+            throw new Error('No custom AI source selected. Please configure "ai-commit.SELECTED_CUSTOM_AI_SOURCE_NAME" in settings.');
+          }
+          const customAISources = configManager.getCustomAISources();
+          console.log('Custom AI Sources:', customAISources); // Log customAISources
+          const selectedCustomAISource = customAISources.find(source => source.name === selectedCustomAIName);
+          console.log('Found Selected Custom AI Source:', selectedCustomAISource); // Log selectedCustomAISource
+
+          if (!selectedCustomAISource) {
+            throw new Error(`Custom AI source "${selectedCustomAIName}" not found. Please check your "ai-commit.customAISources" configuration.`);
+          }
+          const customAIClient = createCustomAIAPIClient(selectedCustomAISource);
+          commitMessage = await customAIClient.generateCompletion(messages);
+        }
+        else {
           const openaiApiKey = configManager.getConfig<string>(ConfigKeys.OPENAI_API_KEY);
           if (!openaiApiKey) {
             throw new Error('OpenAI API Key not configured');
@@ -127,7 +146,12 @@ export async function generateCommitMsg(arg) {
 
 
         if (commitMessage) {
-          scmInputBox.value = commitMessage;
+          if (scmInputBox.value !== undefined) { // Check if scmInputBox is still valid
+            scmInputBox.value = commitMessage;
+          } else {
+            console.error('SCM input box was disposed before setting commit message.');
+            vscode.window.showErrorMessage('Failed to set commit message: SCM input box is no longer available.');
+          }
         } else {
           throw new Error('Failed to generate commit message');
         }

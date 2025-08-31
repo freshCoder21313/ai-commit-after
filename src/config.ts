@@ -2,6 +2,13 @@ import * as vscode from 'vscode';
 import { createOpenAIApi } from './openai-utils';
 import { createGeminiAPIClient } from './gemini-utils';
 
+export interface CustomAISource {
+  name?: string;
+  endpoint: string;
+  apiKey?: string;
+  modelId: string;
+}
+
 /**
  * Configuration keys used in the AI commit extension.
  * @constant {Object}
@@ -26,6 +33,8 @@ export enum ConfigKeys {
   GEMINI_MODEL = 'GEMINI_MODEL',
   GEMINI_TEMPERATURE = 'GEMINI_TEMPERATURE',
   AI_PROVIDER = 'AI_PROVIDER',
+  CUSTOM_AI_SOURCES = 'customAISources',
+  SELECTED_CUSTOM_AI_SOURCE_NAME = 'SELECTED_CUSTOM_AI_SOURCE_NAME',
 }
 
 /**
@@ -104,6 +113,10 @@ export class ConfigurationManager {
       await this.updateOpenAIModelList();
     }
     return this.context.globalState.get<string[]>('availableOpenAIModels', []);
+  }
+
+  public getCustomAISources(): CustomAISource[] {
+    return this.getConfig<CustomAISource[]>(ConfigKeys.CUSTOM_AI_SOURCES, []);
   }
 
   /**

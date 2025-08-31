@@ -89,6 +89,40 @@ $ npm install
 
 在 VSCode 中打开项目文件夹。按 F5 键运行项目。会弹出一个新的 Extension Development Host 窗口，并在其中启动插件。
 
+### 來自來源的安裝
+
+如果您已經克隆了存儲庫並希望在 VS 代碼環境中安裝擴展名：
+
+1 **安裝依賴項：**
+    ```bash
+    npm 安裝
+
+    ```
+2   **構建擴展名：**
+    ```bash
+    npm運行構建
+    ```
+
+3 **軟件包擴展名：**這將創建一個.vsix`文件。
+    ```bash
+    npm 運行軟件包
+
+    ```
+將在項目root目錄中創建一個名為`ai-commit- <版本> .vsix`（例如ai-commit-0.1.vsix'）的文件。
+
+4 **安裝在VS代碼中：**
+    * 打開與代碼。
+    * 轉到“擴展”視圖（`ctrl+shift+x`或`cmd+shift+x`）。
+    * 單擊擴展節側欄右上方的``...'（更多動作）菜單。
+    * 選擇“從VSIX安裝...”。
+    * 導航到您的項目目錄，然後選擇您剛創建的`.vSix`文件。
+
+5 **自定義AI來源的配置：**
+    安裝後，請記住在VS代碼設置中配置您的AI源。對於自定義AI來源，您需要：
+    * 將`ai-commit.ai_provider`設置為`custom。
+    * 將您的自定義AI源詳細信息（名稱，端點，apikey，modelid）添加到`ai-commit.customaisources'中。
+    * 將`ai-commit.selected_custom_ai_source_name`設置為所需的自定義AI源的`name''。
+
 ## 🤝 参与贡献
 
 我们非常欢迎各种形式的贡献。如果你对贡献代码感兴趣，可以查看我们的 GitHub [Issues][github-issues-link]，大展身手，向我们展示你的奇思妙想。
@@ -100,7 +134,6 @@ $ npm install
 [![][github-contrib-shield]][github-contrib-link]
 
 ## 🔗 链接
-
 ### Credits
 
 - **auto-commit** - <https://github.com/lynxife/auto-commit>
@@ -136,3 +169,4 @@ This project is [MIT](./LICENSE) licensed.
 [total-installs-shield]: https://img.shields.io/vscode-marketplace/d/Sitoi.ai-commit.svg?&labelColor=black&style=flat-square
 [avarage-rating-link]: https://marketplace.visualstudio.com/items?itemName=Sitoi.ai-commit
 [avarage-rating-shield]: https://img.shields.io/vscode-marketplace/r/Sitoi.ai-commit.svg?color=green&labelColor=black&style=flat-square
+```

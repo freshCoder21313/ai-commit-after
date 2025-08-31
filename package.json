@@ -2,7 +2,7 @@
   "name": "ai-commit",
   "displayName": "AI Commit",
   "description": "Use Azure/OpenAI API to review Git changes, generate conventional commit messages that meet the conventions, simplify the commit process, and keep the commit conventions consistent.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "engines": {
     "node": ">=16",
     "vscode": "^1.77.0"
@@ -42,6 +42,10 @@
       {
         "command": "ai-commit.showAvailableModels",
         "title": "Show Available OpenAI Models"
+      },
+      {
+        "command": "ai-commit.testCustomAISource",
+        "title": "Test Custom AI Source"
       }
     ],
     "configuration": {
@@ -128,11 +132,17 @@
         "ai-commit.AI_PROVIDER": {
           "type": "string",
           "default": "openai",
-          "description": "AI Provider to use (OpenAI or Gemini)",
+          "description": "AI Provider to use (OpenAI, Gemini, or Custom)",
           "enum": [
             "openai",
-            "gemini"
+            "gemini",
+            "custom"
           ]
+        },
+        "ai-commit.SELECTED_CUSTOM_AI_SOURCE_NAME": {
+          "type": "string",
+          "default": "",
+          "description": "Select a custom AI source by its name from the 'Custom AI Sources' setting."
         },
         "ai-commit.GEMINI_API_KEY": {
           "type": "string",
@@ -150,6 +160,38 @@
           "minimum": 0,
           "maximum": 2,
           "description": "Gemini temperature setting (0-2). Controls randomness."
+        },
+        "ai-commit.customAISources": {
+          "type": "array",
+          "default": [],
+          "description": "Configure custom AI sources.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Optional: A display name for this custom AI source."
+              },
+              "endpoint": {
+                "type": "string",
+                "description": "Required: The base URL for the custom AI API (e.g., https://openrouter.ai/api/v1).",
+                "pattern": "^https?://.*"
+              },
+              "apiKey": {
+                "type": "string",
+                "description": "Optional: The API key for this custom AI source."
+              },
+              "modelId": {
+                "type": "string",
+                "description": "Required: The ID of the model to use for this custom AI source (e.g., 'gpt-3.5-turbo')."
+              }
+            },
+            "required": [
+              "endpoint",
+              "modelId"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "title": "AI Commit"
@@ -197,6 +239,7 @@
   "dependencies": {
     "@google/generative-ai": "^0.21.0",
     "fs-extra": "^11.0.4",
+    "node-fetch": "^2.7.0",
     "openai": "^4.14.2",
     "simple-git": "^3.17.0"
   },

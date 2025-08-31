@@ -89,6 +89,37 @@ $ npm install
 
 Open the project folder in VSCode. Press F5 to run the project. This will open a new Extension Development Host window and launch the plugin within it.
 
+### Installation from Source
+
+If you have cloned the repository and want to install the extension in your VS Code environment:
+
+1.  **Install Dependencies:**
+    ```bash
+    npm install
+    ```
+2.  **Build the Extension:**
+    ```bash
+    npm run build
+    ```
+3.  **Package the Extension:** This will create a `.vsix` file.
+    ```bash
+    npm run package
+    ```
+    A file named `ai-commit-<version>.vsix` (e.g., `ai-commit-0.1.1.vsix`) will be created in the project root directory.
+
+4.  **Install in VS Code:**
+    *   Open VS Code.
+    *   Go to the Extensions view (`Ctrl+Shift+X` or `Cmd+Shift+X`).
+    *   Click on the `...` (More Actions) menu at the top right of the Extensions sidebar.
+    *   Select "Install from VSIX...".
+    *   Navigate to your project directory and select the `.vsix` file you just created.
+
+5.  **Configuration for Custom AI Sources:**
+    After installation, remember to configure your AI sources in VS Code settings. For custom AI sources, you will need to:
+    *   Set `ai-commit.AI_PROVIDER` to `custom`.
+    *   Add your custom AI source details (name, endpoint, apiKey, modelId) to `ai-commit.customAISources`.
+    *   Set `ai-commit.SELECTED_CUSTOM_AI_SOURCE_NAME` to the `name` of your desired custom AI source.
+
 ## 🤝 Contributing
 
 Contributions of all types are more than welcome, if you are interested in contributing code, feel free to check out our GitHub [Issues][github-issues-link] to get stuck in to show us what you’re made of.

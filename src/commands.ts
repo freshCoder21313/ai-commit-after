@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { generateCommitMsg } from './generate-commit-msg';
 import { ConfigurationManager } from './config';
+import { createCustomAIAPIClient } from './custom-ai-utils';
 
 /**
  * Manages the registration and disposal of commands.
@@ -27,6 +28,37 @@ export class CommandManager {
       if (selected) {
         const config = vscode.workspace.getConfiguration('ai-commit');
         await config.update('OPENAI_MODEL', selected, vscode.ConfigurationTarget.Global);
+      }
+    });
+
+    this.registerCommand('ai-commit.testCustomAISource', async () => {
+      const configManager = ConfigurationManager.getInstance();
+      const customAISources = configManager.getCustomAISources();
+
+      if (customAISources.length === 0) {
+        vscode.window.showInformationMessage('No custom AI sources configured. Please add them in settings.');
+        return;
+      }
+
+      const quickPickItems = customAISources.map(source => ({
+        label: source.name || source.endpoint,
+        description: source.modelId,
+        source: source
+      }));
+
+      const selectedItem = await vscode.window.showQuickPick(quickPickItems, {
+        placeHolder: 'Select a custom AI source to test'
+      });
+
+      if (selectedItem) {
+        const customAIClient = createCustomAIAPIClient(selectedItem.source);
+        vscode.window.showInformationMessage(`Testing custom AI source: ${selectedItem.label}...`);
+        const success = await customAIClient.testConnection();
+        if (success) {
+          vscode.window.showInformationMessage(`Custom AI source "${selectedItem.label}" test successful!`);
+        } else {
+          vscode.window.showErrorMessage(`Custom AI source "${selectedItem.label}" test failed. Check console for details.`);
+        }
       }
     });
 
